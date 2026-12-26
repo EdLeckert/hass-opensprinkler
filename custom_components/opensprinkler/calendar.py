@@ -71,7 +71,8 @@ class OpenSprinklerCalendar(CalendarEntity):
         self._event = None
         self._logged_messages: set[str] = set()
 
-        # Use a debouncer to prevent multiple rapid state changes from triggering multiple refreshes of the calendar entity.
+        # Use a debouncer to prevent multiple rapid state changes
+        # from triggering multiple refreshes of the calendar entity.
         self._refresh_debouncer = Debouncer(
             coordinator.hass,
             _LOGGER,
@@ -176,7 +177,7 @@ class OpenSprinklerCalendar(CalendarEntity):
                         events,
                         summary_start,
                         summary_end,
-                       events_today - MAX_CALENDAR_EVENTS_PER_DAY,
+                        events_today - MAX_CALENDAR_EVENTS_PER_DAY,
                     )
                 current_date = event_start_local.date()
                 events_today = 1
