@@ -155,12 +155,14 @@ class OpenSprinklerCalendar(CalendarEntity):
         )
 
         current_date = datetime(1970, 1, 1)
+        summary_start = datetime(1970, 1, 1)
+        summary_end = datetime(1970, 1, 1)
         events_today = 0
+
         for run in predicted_runs:
             event_start_utc = dt_util.as_utc(run["start_time"])
             event_end_utc = dt_util.as_utc(run["end_time"])
             event_start_local = run["start_time"]
-            event_end_local = run["end_time"]
 
             # Skip runs outside the requested window requested by the UI view
             if not (start_date <= event_start_utc <= end_date):
@@ -170,7 +172,12 @@ class OpenSprinklerCalendar(CalendarEntity):
             # Include a summary calendar event to represent the rest.
             if current_date != event_start_local.date():
                 if events_today > MAX_CALENDAR_EVENTS_PER_DAY:
-                    self._append_summary_event(events, summary_start, summary_end, events_today-MAX_CALENDAR_EVENTS_PER_DAY)
+                    self._append_summary_event(
+                        events,
+                        summary_start,
+                        summary_end,
+                       events_today - MAX_CALENDAR_EVENTS_PER_DAY,
+                    )
                 current_date = event_start_local.date()
                 events_today = 1
             else:
@@ -192,12 +199,23 @@ class OpenSprinklerCalendar(CalendarEntity):
 
         # Get the last one after the loop ends.
         if events_today > MAX_CALENDAR_EVENTS_PER_DAY:
-            self._append_summary_event(events, summary_start, summary_end, events_today-MAX_CALENDAR_EVENTS_PER_DAY)
+            self._append_summary_event(
+                events,
+                summary_start,
+                summary_end,
+                events_today - MAX_CALENDAR_EVENTS_PER_DAY,
+            )
 
         events.sort(key=lambda x: x.start)
         return events
 
-    def _append_summary_event(self, events: list[CalendarEvent], event_start: datetime, event_end: datetime, extra_events: int) -> None:
+    def _append_summary_event(
+        self,
+        events: list[CalendarEvent],
+        event_start: datetime,
+        event_end: datetime,
+        extra_events: int,
+    ) -> None:
         """Append a summary event in place of excessive number of actual events."""
         events.append(
             CalendarEvent(
@@ -247,7 +265,9 @@ class OpenSprinklerCalendar(CalendarEntity):
         if not self._controller.enabled:
             info_key = "Controller is disabled"
             if info_key not in self._logged_messages:
-                _LOGGER.info("Controller is disabled, no predicted runs will be returned.")
+                _LOGGER.info(
+                    "Controller is disabled, no predicted runs will be returned."
+                )
                 self._logged_messages.add(info_key)
             return runs
 
